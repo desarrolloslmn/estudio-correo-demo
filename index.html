@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Lumen · Estudio de correo</title>
 <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lQDDgIbsUSU0Uz7+sBvddIiBuHOSRZ2Axaeu29rQRUs='; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'self' data: blob:; font-src 'self' data:; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aQPzU+E3AcalWkAJ6MUOjkMF2dZc+h08zb6z+1ks0TM='; style-src 'unsafe-inline'; img-src 'self' data: blob: https://lumen.com.mx/Content/Images/productPics/; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'self' data: blob:; font-src 'self' data:; object-src 'none'">
 <link rel="icon" href="data:,">
 <style>
 :root{--bg:#f5f7f8;--ink:#172d35;--muted:#5b6f78;--line:#dfe6e8;--primary:#006c60;--soft:#e0f4ee;--red:#b5373b;--shadow:0 10px 36px #163b4610;--radius:15px;--side:232px;--pad:clamp(20px,2.4vw,38px);--focus:#0b9881}
@@ -1019,6 +1019,30 @@ body.lm-touring #demo-tour {display:none}
   #lm-demo svg, #demo-tour svg {display:none}
   #lm-menu, #lm-search {width:31px;padding:3px}
 }
+
+.hd-wrap{display:grid;grid-template-columns:minmax(330px, .85fr) minmax(0,1.35fr);gap:18px;align-items:start}
+.hd-tool,.hd-view{min-width:0;padding:16px;display:grid;gap:14px}
+.hd-tool [data-tool]:not([hidden]){display:grid;gap:14px;min-width:0}
+.hd-tool button,.hd-view button{white-space:nowrap}
+.hd-tabs{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.hd-tabs button{flex:1;padding:12px 5px;font-weight:600;font-size:13px;color:var(--muted);border-bottom:3px solid transparent}
+.hd-tabs button[aria-pressed=true]{border-color:var(--primary);color:var(--primary)}
+.hd-tool textarea.hd-code,.hd-tool pre,.hd-final{font:12.8px/1.62 Consolas,monospace;tab-size:2;background:#132c38;color:#dcf4ed;border-radius:10px;padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;border:none;display:block;width:100%;resize:vertical}
+.hd-tool textarea.hd-code,.hd-final{height:clamp(305px,52vh,720px);overflow:auto}
+.hd-tool pre{margin:0}
+.hd-view iframe{width:100%;height:clamp(410px,67vh,940px);max-width:620px;margin:0 auto;display:block;border:0;background:#fff}
+.hd-stage{background:#e6ebef;padding:10px;border-radius:10px}
+.hd-note{font-size:12px;color:#075f53;background:#eaf7f2;border-radius:7px;padding:9px 12px}
+.hd-note.warn{background:#fff4db;color:#884c03}
+.hd-item{display:flex;gap:5px;align-items:center;font-size:13px;line-height:1.4;cursor:grab;padding:10px 0;border-bottom:1px solid var(--line)}
+.hd-item b{background:var(--soft);color:var(--primary);padding:5px 8px;border-radius:6px;margin-right:4px}
+.hd-item div{flex:1;overflow-wrap:anywhere}
+.hd-item small{display:block;color:var(--muted)}
+.hd-item .icon-btn{width:26px;height:30px}
+.hd-found:empty{display:none}
+.hd-found{max-height:175px;overflow:auto}
+.hd-tool .lm-link:disabled{opacity:.5}
+@media(max-width:920px){.hd-wrap{grid-template-columns:minmax(0,1fr)}.hd-tool textarea.hd-code{height:215px}.hd-view iframe{height:590px}.hd-tool,.hd-view{padding:12px}.hd-stage{padding:0}}
 
 </style>
 </head>
@@ -4143,7 +4167,7 @@ if(!Object.hasOwn(routes,route))route='home'
 if(['campaign','editor'].includes(route)&&p.id){let c=L.db.campaigns.find(c=>c.id===p.id);if(!c||c.status==='sent'){route=c?'reports':'campaigns';if(!c)p={}}}
 if(route==='editor'&&!p.id)route='campaigns'
 let current=['campaign','editor'].includes(route)?'campaigns':route
-document.title='Demo · '+(items.find(a=>a[0]===current)?.[1]||'Estudio')+' · Lumen'
+document.title='Demo · '+(route==='html'?'Mi HTML':items.find(a=>a[0]===current)?.[1]||'Estudio')+' · Lumen'
 document.querySelectorAll('[data-page]').forEach(el=>{el.classList.toggle('active',el.dataset.page===current);if(el.dataset.page===current)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current')})
 L.route=route;L.params=p
 let prev=page;page=document.createElement('main');page.id='lm-page';page.tabIndex=-1;prev.replaceWith(page)
@@ -4176,7 +4200,7 @@ m.querySelectorAll('.lm-shortcut').forEach((b,i)=>b.onclick=()=>i?L.go(tips[i][3
 }
 L.activity=()=>L.modal('Actividad del estudio',L.db.audit.length?L.db.audit.map(a=>`<div class="row" style="padding:11px 0;border-bottom:1px solid var(--line)">${I('history',16)}<div>${e(a.action)}<div class="muted small">${e(a.at)}</div></div></div>`).join(''):L.empty('history','Sin movimientos todavía','Aquí verás los principales cambios de campañas y configuración en este equipo.'))
 L.shell=()=>{
-routes={home:L.home,campaigns:L.campaigns,campaign:L.campaign,editor:window.renderEditor,templates:L.templates,catalog:L.catalog,flows:window.renderFlows,contacts:window.renderContacts,segments:window.renderSegments,forms:window.renderForms,reports:window.renderReports,integrations:L.integrations,settings:L.settings}
+routes={html:L.htmlDesigner,home:L.home,campaigns:L.campaigns,campaign:L.campaign,editor:window.renderEditor,templates:L.templates,catalog:L.catalog,flows:window.renderFlows,contacts:window.renderContacts,segments:window.renderSegments,forms:window.renderForms,reports:window.renderReports,integrations:L.integrations,settings:L.settings}
 let nav=([r,t,i])=>`<button class="lm-navlink" data-page="${r}">${I(i,19)}${t}</button>`
 $('nav').innerHTML=`<button class="lm-brand" data-go="home">${L.logo}<div class="lm-identity">Lumen<small>Estudio de correo</small></div></button><nav>${items.slice(0,9).map((a,i)=>({1:'<div class="lm-navlabel">Marketing</div>',5:'<div class="lm-navlabel">Audiencia</div>',8:'<div class="lm-navlabel">Análisis</div>'}[i]||'')+nav(a)).join('')}</nav><div class="lm-nav-bottom">${items.slice(9).map(nav).join('')}<button class="lm-account" data-go="settings"><span class="lm-avatar">LM</span><span style="flex:1"><b>Equipo de marketing</b><span class="muted small" style="display:block">Lumen México</span></span>${I('chevrons-up-down',16)}</button></div>`
 $('top').innerHTML=`<button id="lm-menu" class="icon-btn" aria-label="Abrir menú">${I('menu',22)}</button><button id="lm-search" aria-label="Buscar">${I('search',18)}<span>Buscar campañas, productos, contactos…</span><kbd>Ctrl K</kbd></button><div id="lm-toolbar"><button class="lm-demo" id="lm-demo">${I('flask-conical',15)} Demo</button><button class="icon-btn" id="lm-help" aria-label="Ayuda" title="Guía de uso">${I('circle-help',20)}</button><button class="icon-btn" id="lm-log" title="Actividad" aria-label="Actividad">${I('history',20)}</button></div>`
@@ -4793,11 +4817,418 @@ window.setInterval(L.tick,30000)
 
 ;
 ;(() => {
+  'use strict'
+  const L = window.L
+  const names = text => new Set(text.trim().split(/\s+/))
+  const allowed = names(`a abbr address article aside b big blockquote br caption center cite code col colgroup dd del div dl dt em
+    figcaption figure font footer h1 h2 h3 h4 h5 h6 header hr i img ins li main ol p pre s section small span strike strong
+    sub sup table tbody td tfoot th thead tr u ul wbr`)
+  const skip = names(`applet audio base button canvas datalist dialog embed fieldset form frame frameset iframe input label link
+    map math menu meta meter noembed noframes noscript object optgroup option output picture portal progress script select
+    slot source style svg template textarea title track video xmp`)
+  const single = names('br col hr img wbr')
+  const alignments = names('left right center justify')
+  const vAlignments = names('top bottom middle baseline')
+  const roles = names('presentation none article heading list listitem img')
+  const properties = names(`background background-color background-position background-repeat background-size background-image
+    border border-top border-right border-bottom border-left border-color border-width border-style border-collapse
+    border-top-color border-right-color border-bottom-color border-left-color border-top-width border-right-width
+    border-bottom-width border-left-width border-top-style border-right-style border-bottom-style border-left-style
+    border-radius border-top-left-radius border-top-right-radius border-bottom-left-radius border-bottom-right-radius
+    border-spacing box-sizing box-shadow caption-side clear color direction display empty-cells float font font-family
+    font-size font-style font-weight font-variant font-stretch height width max-height max-width min-height min-width
+    letter-spacing line-height list-style-type list-style-position margin margin-left margin-right margin-top margin-bottom
+    object-fit object-position opacity outline outline-width outline-style outline-color overflow overflow-wrap overflow-x
+    overflow-y padding padding-left padding-right padding-top padding-bottom table-layout text-align text-align-last
+    text-decoration text-decoration-color text-decoration-style text-indent text-overflow text-shadow text-transform
+    text-size-adjust vertical-align visibility white-space word-break word-spacing word-wrap -webkit-text-size-adjust
+    -ms-text-size-adjust mso-table-lspace mso-table-rspace mso-padding-alt mso-line-height-rule mso-hide mso-text-raise`)
+  const functions = names(`rgb rgba hsl hsla linear-gradient radial-gradient repeating-linear-gradient
+    repeating-radial-gradient calc min max clamp`)
+  const esc = value => String(value ?? '').replace(/[&<>"']/g,s => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  })[s])
+  const color = value => /^(?:#[\da-f]{3,4}|#[\da-f]{6}|#[\da-f]{8}|[a-z]{1,24})$/i.test(value)
+  const whitespace = value => value.replace(/[\t\r\n\f]+/g,' ').trim()
+  const stripComments = value => value.replace(/\/\*[\s\S]*?\*\//g,'')
+  const invalidCSS = /[<>{}\\\u0000-\u0008\u000b\u000e-\u001f\u007f]|(?:url|expression|binding|behavior|javascript|vbscript)\s*[( :]|\/\*|\*\//i
+  const warningCSS = 'Se omitieron estilos incompatibles o con recursos externos.'
+  const warningURL = 'Se retiraron enlaces o imágenes sin una dirección segura.'
+  const warningTag = 'Se quitaron elementos que no se admiten en un correo.'
+  const warningAttr = 'Se omitieron atributos no admitidos.'
+  const warningSize = 'Se limitó el contenido por su tamaño o profundidad.'
+
+  function webAddress(value) {
+    if (value.length > 8192 || !/^https:\/\//i.test(value) || /[\s\\<>"\u0000-\u001f\u007f]/.test(value)) return ''
+    try {
+      const parsed = new URL(value)
+      if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port) return ''
+      if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i.test(parsed.hostname)) return ''
+      if (/\.(?:local|localhost|lan|internal|home)$/i.test(parsed.hostname)) return ''
+      return parsed.href
+    } catch { return '' }
+  }
+  function pictureSource(value) {
+    if (/^data:image\/(?:png|jpeg|gif|webp);base64,[a-z0-9+/]+=*$/i.test(value)) return value
+    return webAddress(value)
+  }
+
+  // Limit declarations to presentation properties and non-resource functions.
+  // Escaped identifiers, custom properties and indirect CSS values are excluded.
+  function safeValue(value) {
+    if (!value || value.length > 1100 || invalidCSS.test(value) || /[^a-zA-Z0-9\u00c0-\u024f ,.%/#'"!()+*-]/.test(value)) return false
+    if (/!(?!\s*important\s*$)/i.test(value)) return false
+    let depth = 0, quote = ''
+    for (let i=0; i<value.length; i++) {
+      const char=value[i]
+      if (quote) { if (char === quote) quote=''; continue }
+      if (char==='"' || char==="'") {quote=char;continue}
+      if (char==='(') {
+        const fn = /([a-z-]+)$/i.exec(value.slice(0,i))?.[1]
+        if (!fn || !functions.has(fn.toLowerCase()) || ++depth > 6) return false
+      }
+      if (char===')' && --depth<0) return false
+    }
+    return !depth && !quote
+  }
+  function declarations(raw,warn) {
+    const result=[]
+    for(const item of stripComments(raw).split(';')) {
+      const s=whitespace(item)
+      if (!s) continue
+      const colon=s.indexOf(':')
+      const key=s.slice(0,colon).trim().toLowerCase()
+      const value=s.slice(colon+1).trim()
+      if (colon < 1 || !properties.has(key) || !safeValue(value)) {warn(warningCSS); continue}
+      result.push(key+':'+value)
+    }
+    return result.join(';')
+  }
+
+  // Only plain selector rules and nested media queries survive. Do not attach a
+  // stylesheet to the current document to parse CSS.
+  function styleSheet(raw,warn,level=0) {
+    if (level>3) {warn(warningCSS);return ''}
+    const css=stripComments(raw)
+    let cursor=0, result=''
+    while(cursor<css.length) {
+      const open=css.indexOf('{',cursor)
+      const end=css.indexOf(';',cursor)
+      if(end>=0 && (open<0 || end<open)) {
+        if(css.slice(cursor,end).trim())warn(warningCSS)
+        cursor=end+1
+        continue
+      }
+      if(open<0) {if(css.slice(cursor).trim())warn(warningCSS);break}
+      const heading=whitespace(css.slice(cursor,open))
+      let close=open+1,depth=1
+      for(;close<css.length && depth;close++){
+        if(css[close]==='{')depth++
+        else if(css[close]==='}')depth--
+      }
+      if(depth){warn(warningCSS);break}
+      const rules=css.slice(open+1,close-1)
+      cursor=close
+      if(!heading||heading.length>2000||invalidCSS.test(heading.replace(/>/g,''))) {warn(warningCSS);continue}
+      if(/^@media(?:\s|\()[a-z0-9 :.,%()_-]+$/i.test(heading) && !/(?:url|expression|image|import)\s*\(/i.test(heading)) {
+        const nested=styleSheet(rules,warn,level+1)
+        if(nested)result+=heading+'{'+nested+'}'
+      } else if(/^[a-z0-9_.#*:\[\]="'^$|~+,> -]+$/i.test(heading) && !rules.includes('{')) {
+        const safe=declarations(rules,warn)
+        if (safe)result+=heading+'{'+safe+'}'
+      } else warn(warningCSS)
+    }
+    return result
+  }
+
+  function attrs(node,tag,preview,warn) {
+    const out=[]
+    for (const attr of node.attributes) {
+      const key=attr.name.toLowerCase(), value=attr.value.trim()
+      if(!value)continue
+      let safe=''
+      if(key==='style')safe=declarations(value,warn)
+      else if(key==='class' && /^[a-z0-9_\s-]{1,1000}$/i.test(value))safe=whitespace(value)
+      else if(key==='title' || key==='aria-label' || (tag==='img' && key==='alt'))safe=value.slice(0,1000)
+      else if(key==='role' && roles.has(value.toLowerCase()))safe=value
+      else if(key==='dir' && /^(?:ltr|rtl|auto)$/i.test(value))safe=value
+      else if(key==='lang' && /^[a-z-]{2,35}$/i.test(value))safe=value
+      else if(key==='align' && alignments.has(value.toLowerCase()))safe=value
+      else if(key==='valign' && vAlignments.has(value.toLowerCase()))safe=value
+      else if((key==='width'||key==='height') && /^\d{1,5}(?:\.\d{1,2})?(?:%|px)?$/i.test(value))safe=value
+      else if(/^(?:border|cellspacing|cellpadding|rowspan|colspan|hspace|vspace|span|start)$/.test(key) && /^\d{1,4}$/.test(value))safe=value
+      else if((key==='bgcolor'||key==='color'||key==='bordercolor') && color(value))safe=value
+      else if(tag==='font' && key==='size' && /^[+-]?[1-7]$/.test(value))safe=value
+      else if(tag==='font' && key==='face' && /^[\w\s,'"-]{1,180}$/.test(value))safe=value
+      else if(tag==='img' && key==='src'){
+        safe=pictureSource(value)
+        if(!safe)warn(warningURL)
+      } else if(tag==='a' && key==='href'){
+        const target=webAddress(value)
+        if(!target)warn(warningURL)
+        if(!preview && target) {
+          safe=target
+          out.push('target="_blank" rel="noopener noreferrer"')
+        }
+      } else if(['rel','target','referrerpolicy'].includes(key))continue
+      else warn(warningAttr)
+      if(safe)out.push(key+'="'+esc(safe)+'"')
+    }
+    if(tag==='img'){
+      if(!out.some(s=>s.startsWith('src="')))return null
+      if(!out.some(s=>s.startsWith('alt="')))out.push('alt=""')
+      out.push('referrerpolicy="no-referrer"')
+    }
+    return out.length?' '+out.join(' '):''
+  }
+
+  L.cleanEmailHtml = (raw,preview=false) => {
+    const warnings=new Set()
+    const warn=message=>warnings.add(message)
+    const template=document.createElement('template')
+    // The contents of a detached template have an inert owner document. They
+    // are never cloned into the page, not even temporarily.
+    template.innerHTML=String(raw??'')
+    const css=[]
+    let count=0
+    function children(parent,depth){
+      if (depth>90) {warn(warningSize);return ''}
+      const result=[]
+      for(const node of parent.childNodes){
+        if (++count>30000){warn(warningSize);break}
+        if(node.nodeType===3){result.push(esc(node.nodeValue));continue}
+        if(node.nodeType!==1)continue
+        const tag=node.localName
+        if(node.namespaceURI!=='http://www.w3.org/1999/xhtml'){warn(warningTag);continue}
+        if(tag==='style'){
+          const content=styleSheet(node.textContent,warn)
+          const media=whitespace(node.getAttribute('media')||'')
+          if(content && media)css.push(styleSheet('@media '+media+'{'+content+'}',warn))
+          else if(content)css.push(content)
+          continue
+        }
+        if(skip.has(tag)){
+          if(!['title','meta'].includes(tag) || node.hasAttribute('http-equiv'))warn(warningTag)
+          continue
+        }
+        if(!allowed.has(tag)){warn(warningTag);result.push(children(node,depth+1));continue}
+        const attributes=attrs(node,tag,Boolean(preview),warn)
+        if(attributes===null){
+          warn(warningURL)
+          if(tag==='img'&&node.getAttribute('alt'))result.push(esc(node.getAttribute('alt')))
+          continue
+        }
+        result.push('<'+tag+attributes+'>')
+        if(!single.has(tag))result.push(children(node,depth+1),'</'+tag+'>')
+      }
+      return result.join('')
+    }
+    const body=children(template.content,0).trim()
+    const styles=css.filter(Boolean).join('\n')
+    const html='<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+      (styles?'<style>'+styles+'</style>':'')+'</head><body>'+body+'</body></html>'
+    return {html,body,warnings:[...warnings]}
+  }
+})();
+
+
+;
+;(()=>{
+  'use strict'
+  const example="<!doctype html>\n<html lang=\"es-MX\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Cinco formas de llenar tu hoja de color</title>\n<style>\nbody{margin:0;padding:0;background-color:#f2f4f8}\ntable{border-spacing:0}\n@media screen and (max-width:500px){\n .par{display:block!important;width:100%!important;box-sizing:border-box!important}\n .titulo{font-size:33px!important}\n .ajuste{padding:22px!important}\n .foto{padding:0 22px 22px!important}\n}\n</style>\n</head>\n<body>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#f2f4f8\" style=\"width:100%;background-color:#f2f4f8\">\n<tr><td align=\"center\" style=\"padding:12px 0\">\n<table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#ffffff\" style=\"width:100%;max-width:600px;background-color:#ffffff;margin:0 auto;font-family:Arial,sans-serif\">\n  <tr><td style=\"padding:19px 5%\">\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n      <tr><td><span style=\"font:900 26px Arial,sans-serif;color:#104593;letter-spacing:-1px;border-bottom:5px solid #ffce39\">LUMEN</span></td>\n      <td align=\"right\" style=\"font:bold 10px Arial,sans-serif;color:#526481;letter-spacing:1px\">PRUEBA INTERNA</td></tr>\n    </table>\n  </td></tr>\n  <tr><td>\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n       <tr><td width=\"20%\" height=\"7\" bgcolor=\"#ff695a\" style=\"background-color:#ff695a;font-size:1px;line-height:7px\">&nbsp;</td><td width=\"20%\" height=\"7\" bgcolor=\"#ffce39\" style=\"background-color:#ffce39;font-size:1px;line-height:7px\">&nbsp;</td><td width=\"20%\" height=\"7\" bgcolor=\"#62d0ae\" style=\"background-color:#62d0ae;font-size:1px;line-height:7px\">&nbsp;</td><td width=\"20%\" height=\"7\" bgcolor=\"#439af2\" style=\"background-color:#439af2;font-size:1px;line-height:7px\">&nbsp;</td><td width=\"20%\" height=\"7\" bgcolor=\"#a180fa\" style=\"background-color:#a180fa;font-size:1px;line-height:7px\">&nbsp;</td></tr>\n    </table>\n  </td></tr>\n  <tr><td bgcolor=\"#142f70\" style=\"background-color:#142f70;padding:28px 6% 10px\">\n    <div style=\"font:bold 11px Arial,sans-serif;color:#ffda60;letter-spacing:2px\">SELECCIÓN DE ARTE &nbsp; / &nbsp; 05 PRODUCTOS</div>\n    <div class=\"titulo\" style=\"font:bold 41px/1.05 Arial,sans-serif;letter-spacing:-1.2px;color:#ffffff;padding-top:13px\">Cinco formas de llenar<br>tu hoja de <span style=\"color:#ffda60\">color.</span></div>\n  </td></tr>\n  <tr><td bgcolor=\"#142f70\" style=\"background-color:#142f70\">\n    <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n      <tr>\n        <td width=\"53%\" class=\"par ajuste\" valign=\"middle\" style=\"padding:20px 3% 30px 6%;vertical-align:middle\">\n          <div style=\"font:bold 11px Arial,sans-serif;color:#95dfd3;letter-spacing:1px\">01 &nbsp; / &nbsp; {{1.tecnica}}</div>\n          <div style=\"font:bold 22px/1.2 Arial,sans-serif;color:#ffffff;padding:9px 0\">{{1.nombre}}</div>\n          <div style=\"font:14px/1.5 Arial,sans-serif;color:#e4ebff\">{{1.detalle}}</div>\n          <div style=\"font:11px Arial,sans-serif;color:#cbdafb;padding:10px 0 16px\">SKU {{1.sku}}</div>\n          <a href=\"{{1.url}}\" target=\"_blank\" style=\"background-color:#ffda60;padding:12px 16px;display:inline-block;border-radius:7px;font:bold 14px Arial,sans-serif;color:#122858;text-decoration:none\">Ver producto &nbsp;→</a>\n        </td>\n        <td width=\"47%\" class=\"par foto\" align=\"center\" style=\"padding:12px 6% 26px 1%\">\n         <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#ffffff\" style=\"background-color:#ffffff;border-radius:16px\">\n          <tr><td align=\"center\" style=\"padding:9px\"><a href=\"{{1.url}}\" target=\"_blank\"><img src=\"{{1.imagen}}\" alt=\"{{1.nombre}}\" width=\"214\" style=\"display:block;width:100%;max-width:214px;height:auto;border:0\"></a></td></tr>\n         </table>\n        </td>\n      </tr>\n    </table>\n  </td></tr>\n  <tr><td style=\"padding:25px 5% 10px;color:#142747;font:bold 24px/1.15 Arial,sans-serif;letter-spacing:-0.5px\">Elige tu siguiente trazo</td></tr>\n  <tr><td style=\"padding:0 2% 13px\">\n   <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;table-layout:fixed\">\n    <tr>\n<td class=\"par\" width=\"50%\" valign=\"top\" style=\"width:50%;padding:6px;vertical-align:top\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#e6f6f1\" style=\"width:100%;background-color:#e6f6f1;border-radius:15px\">\n    <tr><td style=\"padding:19px 18px 8px;font:bold 11px Arial,sans-serif;letter-spacing:1px;color:#006359\">02 &nbsp; / &nbsp; {{2.tecnica}}</td></tr>\n    <tr><td style=\"padding:4px 16px\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#ffffff\" style=\"background-color:#ffffff;border-radius:10px\">\n        <tr><td align=\"center\" style=\"padding:10px\">\n          <a href=\"{{2.url}}\" target=\"_blank\"><img src=\"{{2.imagen}}\" alt=\"{{2.nombre}}\" width=\"170\" style=\"display:block;width:100%;max-width:170px;height:auto;border:0\"></a>\n        </td></tr>\n      </table>\n    </td></tr>\n    <tr><td height=\"58\" valign=\"middle\" style=\"padding:9px 18px 0;font:bold 18px/1.25 Arial,sans-serif;color:#142747\">{{2.nombre}}</td></tr>\n    <tr><td style=\"padding:2px 18px 18px;font:12px/1.5 Arial,sans-serif;color:#455066\">\n      SKU {{2.sku}}\n      <div style=\"padding-top:13px\"><a href=\"{{2.url}}\" target=\"_blank\" style=\"font:bold 14px Arial,sans-serif;color:#006359;text-decoration:underline\">Ver producto &nbsp;→</a></div>\n    </td></tr>\n  </table>\n</td>\n<td class=\"par\" width=\"50%\" valign=\"top\" style=\"width:50%;padding:6px;vertical-align:top\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#fff0da\" style=\"width:100%;background-color:#fff0da;border-radius:15px\">\n    <tr><td style=\"padding:19px 18px 8px;font:bold 11px Arial,sans-serif;letter-spacing:1px;color:#8c461b\">03 &nbsp; / &nbsp; {{3.tecnica}}</td></tr>\n    <tr><td style=\"padding:4px 16px\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#ffffff\" style=\"background-color:#ffffff;border-radius:10px\">\n        <tr><td align=\"center\" style=\"padding:10px\">\n          <a href=\"{{3.url}}\" target=\"_blank\"><img src=\"{{3.imagen}}\" alt=\"{{3.nombre}}\" width=\"170\" style=\"display:block;width:100%;max-width:170px;height:auto;border:0\"></a>\n        </td></tr>\n      </table>\n    </td></tr>\n    <tr><td height=\"58\" valign=\"middle\" style=\"padding:9px 18px 0;font:bold 18px/1.25 Arial,sans-serif;color:#142747\">{{3.nombre}}</td></tr>\n    <tr><td style=\"padding:2px 18px 18px;font:12px/1.5 Arial,sans-serif;color:#455066\">\n      SKU {{3.sku}}\n      <div style=\"padding-top:13px\"><a href=\"{{3.url}}\" target=\"_blank\" style=\"font:bold 14px Arial,sans-serif;color:#8c461b;text-decoration:underline\">Ver producto &nbsp;→</a></div>\n    </td></tr>\n  </table>\n</td>\n    </tr>\n    <tr>\n<td class=\"par\" width=\"50%\" valign=\"top\" style=\"width:50%;padding:6px;vertical-align:top\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#eeebff\" style=\"width:100%;background-color:#eeebff;border-radius:15px\">\n    <tr><td style=\"padding:19px 18px 8px;font:bold 11px Arial,sans-serif;letter-spacing:1px;color:#4a3894\">04 &nbsp; / &nbsp; {{4.tecnica}}</td></tr>\n    <tr><td style=\"padding:4px 16px\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#ffffff\" style=\"background-color:#ffffff;border-radius:10px\">\n        <tr><td align=\"center\" style=\"padding:10px\">\n          <a href=\"{{4.url}}\" target=\"_blank\"><img src=\"{{4.imagen}}\" alt=\"{{4.nombre}}\" width=\"170\" style=\"display:block;width:100%;max-width:170px;height:auto;border:0\"></a>\n        </td></tr>\n      </table>\n    </td></tr>\n    <tr><td height=\"58\" valign=\"middle\" style=\"padding:9px 18px 0;font:bold 18px/1.25 Arial,sans-serif;color:#142747\">{{4.nombre}}</td></tr>\n    <tr><td style=\"padding:2px 18px 18px;font:12px/1.5 Arial,sans-serif;color:#455066\">\n      SKU {{4.sku}}\n      <div style=\"padding-top:13px\"><a href=\"{{4.url}}\" target=\"_blank\" style=\"font:bold 14px Arial,sans-serif;color:#4a3894;text-decoration:underline\">Ver producto &nbsp;→</a></div>\n    </td></tr>\n  </table>\n</td>\n<td class=\"par\" width=\"50%\" valign=\"top\" style=\"width:50%;padding:6px;vertical-align:top\">\n  <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#ffebe9\" style=\"width:100%;background-color:#ffebe9;border-radius:15px\">\n    <tr><td style=\"padding:19px 18px 8px;font:bold 11px Arial,sans-serif;letter-spacing:1px;color:#983348\">05 &nbsp; / &nbsp; {{5.tecnica}}</td></tr>\n    <tr><td style=\"padding:4px 16px\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#ffffff\" style=\"background-color:#ffffff;border-radius:10px\">\n        <tr><td align=\"center\" style=\"padding:10px\">\n          <a href=\"{{5.url}}\" target=\"_blank\"><img src=\"{{5.imagen}}\" alt=\"{{5.nombre}}\" width=\"170\" style=\"display:block;width:100%;max-width:170px;height:auto;border:0\"></a>\n        </td></tr>\n      </table>\n    </td></tr>\n    <tr><td height=\"58\" valign=\"middle\" style=\"padding:9px 18px 0;font:bold 18px/1.25 Arial,sans-serif;color:#142747\">{{5.nombre}}</td></tr>\n    <tr><td style=\"padding:2px 18px 18px;font:12px/1.5 Arial,sans-serif;color:#455066\">\n      SKU {{5.sku}}\n      <div style=\"padding-top:13px\"><a href=\"{{5.url}}\" target=\"_blank\" style=\"font:bold 14px Arial,sans-serif;color:#983348;text-decoration:underline\">Ver producto &nbsp;→</a></div>\n    </td></tr>\n  </table>\n</td>\n    </tr>\n   </table>\n  </td></tr>\n  <tr><td align=\"center\" style=\"font:12px/1.65 Arial,sans-serif;color:#58667e;background-color:#f8f9fb;padding:18px 5%\">\n    <strong>Lumen · Estudio de correo</strong><br>Prueba individual de diseño HTML. Consulta precio y disponibilidad en cada ficha.\n  </td></tr>\n</table></td></tr></table>\n</body>\n</html>\n", key='lumen.designs.v1', e=L.esc, I=L.icon
+  const tips={
+    '353414':['ACUARELA','Empieza con una mancha de color. Mezcla dos tonos y descubre un tercero.'],
+    '318645':['DIBUJO','Colorea en seco y pasa un pincel húmedo para suavizar los bordes.'],
+    '342868':['PINCEL','Cambia la presión de la punta para dar volumen a tus letras.'],
+    '355909':['ESCRITURA','Combina distintos tonos para ordenar tus ideas en el papel.'],
+    '355163':['PAISAJE','Superpón colores para dar profundidad a tu paisaje.']
+  }
+  function catalog(){
+    return L.db.products.map(p=>{
+      const item=L.samples.find(v=>v.sku===p.sku&&v.url===p.url&&tips[v.sku])
+      const pair=item?tips[p.sku]:[p.category||'SELECCIÓN','Descubre los detalles de este producto en la tienda.']
+      const imagen=item?'https://lumen.com.mx/Content/Images/productPics/'+p.url.split('/').pop()+'.jpg':p.image
+      return {sku:String(p.sku),nombre:p.name,precio:L.money(p.price),categoria:p.category,imagen,url:p.url,tecnica:pair[0],detalle:pair[1]}
+    }).filter(p=>/^https:\/\//.test(p.imagen)&&/^https:\/\//.test(p.url))
+  }
+  const fields='nombre imagen url sku categoria precio tecnica detalle'.split(' ')
+  const fill=(raw,rows)=>{
+    const get=(row,field)=>{if(!row)throw Error('Falta un producto para una de las posiciones. Revisa la pestaña Productos.')
+      if(!fields.includes(field))throw Error('Campo desconocido. Usa los ejemplos de la pestaña Campos.')
+      return e(row[field])}
+    let body=raw.replace(/{{#productos}}([\s\S]*?){{\/productos}}/g,(_,loop)=>rows.map(row=>loop.replace(/{{(\w+)}}/g,(_,field)=>get(row,field))).join(''))
+    body=body.replace(/{{(\d+)\.(\w+)}}/g,(_,i,f)=>get(rows[Number(i)-1],f))
+    if(/{{[\s\S]*?}}/.test(body))throw Error('Hay un campo sin resolver. Usa {{1.nombre}} o consulta la pestaña Campos.')
+    return body
+  }
+  L.htmlDesigner=root=>{
+    const products=catalog(),initial=['353414','318645','342868','355909','355163']
+    const lookup=sku=>products.find(p=>p.sku===sku)
+    let saved=null
+    try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+    let rows=initial.map(lookup).filter(Boolean)
+    let result=null,timer
+    root.innerHTML=`<div class="page-head"><div><h1>Mi HTML</h1><p>Usa tu propio diseño o adapta el ejemplo de cinco productos.</p></div>
+      <div class="row"><button class="btn" data-act="save">${I('save',16)} Guardar</button><button class="btn" data-act="export">${I('download',16)} Descargar correo</button><button class="btn primary" data-act="copy">${I('copy',16)} Copiar para Gmail</button></div></div>
+      <div class="hd-wrap"><section class="hd-tool card">
+      <div class="hd-tabs" role="group" aria-label="Herramientas de HTML"><button data-tab="source">HTML</button><button data-tab="items">Productos</button><button data-tab="help">Campos</button></div>
+      <section data-tool="source">
+        <div class="row"><button class="btn sm" data-act="import">${I('file-up',15)} Importar HTML</button><input type="file" accept=".html,.htm,text/html" hidden><button class="btn sm" data-act="example">Ver ejemplo</button></div>
+        <label class="field">Pega o edita tu plantilla<textarea class="hd-code" spellcheck="false" aria-label="Código HTML"></textarea></label>
+        <div class="between"><button class="lm-link" data-act="template">Descargar plantilla</button><button class="lm-link" data-act="restore">Abrir guardado</button></div>
+      </section>
+      <section data-tool="items" hidden><p class="muted small">Cada número corresponde a una posición. Cambia el orden con las flechas o arrastra una ficha.</p>
+       <input type="search" aria-label="Buscar producto por nombre o SKU" placeholder="Buscar producto por nombre o SKU"><div class="hd-found"></div>
+       <div class="between"><strong>Selección</strong><span class="badge green" data-count></span></div><div class="hd-items"></div>
+       <p class="muted small">Solo aparecen productos con foto y enlace HTTPS. El ejemplo tiene cinco espacios. Para repetir tantos como elijas, usa el bloque de la pestaña Campos.</p></section>
+      <section data-tool="help" hidden>
+        <h3>Elige la posición de cada dato</h3><p class="small">El número indica la ficha seleccionada. Pulsa un campo para insertarlo en el cursor. Usa comillas para los atributos de imagen o enlace.</p>
+        <div class="row hd-fields">${fields.map(f=>`<button class="btn sm" data-field="${f}">{{1.${f}}}</button>`).join('')}</div>
+        <h3>Repite una ficha por producto</h3>
+        <pre>{{#productos}}
+  &lt;a href="{{url}}"&gt;
+    &lt;img src="{{imagen}}" alt="{{nombre}}" width="180"&gt;
+    {{nombre}}
+  &lt;/a&gt;
+{{/productos}}</pre>
+        <button class="btn sm" data-act="loop">Insertar bloque</button>
+        <p class="lm-note warn">Los precios del catálogo son de ejemplo. Usa la ficha de tienda para consultar el precio vigente.</p>
+      </section>
+      <p class="small muted">Solo se guarda en este navegador. No pegues datos privados. Gmail puede omitir estilos del encabezado. Para conservarlos usa el archivo descargado.</p>
+      </section>
+      <section class="hd-view card"><div class="between"><strong>Vista previa</strong><div class="row"><button class="btn sm primary" data-act="desk">${I('monitor',15)} Escritorio</button><button class="btn sm" data-act="phone">${I('smartphone',15)} Celular</button></div></div>
+      <div class="hd-note" role="status"></div>
+      <div class="hd-stage"><iframe sandbox="" title="Vista del HTML personalizado" referrerpolicy="no-referrer"></iframe></div>
+      <div class="between"><button class="lm-link" data-act="final">Ver HTML final</button><span class="small muted">Vista sin navegación</span></div>
+      <div class="small muted">Se muestran fotos del catálogo de Lumen. Las imágenes de otros servidores se conservan en el archivo y se ocultan aquí.</div>
+      </section></div>`
+    const $=s=>root.querySelector(s),all=s=>root.querySelectorAll(s),btn=a=>$('[data-act="'+a+'"]')
+    const code=$('.hd-code'),frame=$('iframe'),file=$('input[type=file]'),search=$('input[type=search]'),status=$('.hd-note')
+    function tab(name){
+      all('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===name?'true':'false'))
+      all('[data-tool]').forEach(el=>el.hidden=el.dataset.tool!==name)
+    }
+    function paint(){
+      clearTimeout(timer)
+      result=null
+      try{
+        if(!code.value.trim())throw Error('Pega tu HTML o carga el ejemplo.')
+        if(code.value.length>250000)throw Error('Usa una plantilla de hasta 250,000 caracteres.')
+        const raw=fill(code.value,rows)
+        const clean=L.cleanEmailHtml(raw)
+        const preview=L.cleanEmailHtml(raw,true)
+        if(!clean.body)throw Error('No hay contenido que mostrar.')
+        frame.srcdoc=preview.html.replace('<head>','<head><meta name="referrer" content="no-referrer">')
+        const photos=(clean.body.match(/<img\b/g)||[]).length
+        const links=new Set(Array.from(clean.body.matchAll(/href="([^"]+)"/g),m=>m[1])).size
+        const msg=[photos+' imágenes',links+' destinos',Math.ceil(new Blob([clean.html]).size/1024)+' KB']
+        if(clean.warnings.length)msg.push(clean.warnings.join(' '))
+        if(code.value.includes('precio}}'))msg.push('Precios de ejemplo.')
+        status.classList.toggle('warn',clean.warnings.length>0||code.value.includes('precio}}'))
+        status.textContent=msg.join(' · ')
+        result=clean
+      }catch(err){
+        status.classList.add('warn')
+        status.textContent=err.message
+        frame.srcdoc=''
+      }
+      btn('export').disabled=btn('copy').disabled=!result
+    }
+    function reorder(from,to){
+      if(!Number.isInteger(from)||from<0||from>=rows.length||to<0||to>=rows.length)return
+      rows.splice(to,0,rows.splice(from,1)[0]);list();paint()
+    }
+    function matches(){
+      const q=L.norm(search.value),area=$('.hd-found')
+      area.replaceChildren()
+      if(!q)return
+      for(const p of products.filter(p=>L.norm(p.nombre+' '+p.sku).includes(q)).slice(0,8)){
+        const b=document.createElement('button');b.className='lm-shortcut';b.textContent=p.sku+' · '+p.nombre+(rows.includes(p)?' ✓':' +')
+        b.disabled=rows.includes(p);b.onclick=()=>{if(rows.length>=30)return L.toast('Máximo 30 productos.');rows.push(p);search.value='';list();paint()}
+        area.append(b)
+      }
+      if(!area.childNodes.length)area.textContent='No se encontraron productos con imagen HTTPS.'
+    }
+    function list(){
+      $('.hd-items').innerHTML=rows.map((p,i)=>`<div class="hd-item" draggable="true"><b>${i+1}</b><div>${e(p.nombre)}<small>SKU ${e(p.sku)}</small></div><button class="icon-btn" aria-label="Subir ${e(p.sku)}" ${!i?'disabled':''}>${I('arrow-up',15)}</button><button class="icon-btn" aria-label="Bajar ${e(p.sku)}" ${i===rows.length-1?'disabled':''}>${I('arrow-down',15)}</button><button class="icon-btn" aria-label="Quitar ${e(p.sku)}">${I('x',15)}</button></div>`).join('')
+      let drag=null
+      all('.hd-item').forEach((el,i)=>{
+        const [a,b,c]=el.querySelectorAll('button')
+        a.onclick=()=>reorder(i,i-1);b.onclick=()=>reorder(i,i+1)
+        c.onclick=()=>{rows.splice(i,1);list();paint()}
+        el.ondragstart=event=>{drag=i;event.dataTransfer.setData('text/plain',String(i))}
+        el.ondragover=event=>event.preventDefault()
+        el.ondrop=event=>{event.preventDefault();reorder(drag,i)}
+        el.ondragend=()=>{drag=null}
+      })
+      $('[data-count]').textContent=rows.length+' productos'
+      matches()
+    }
+    const load=(text,skus)=>{
+      code.value=text
+      if(skus)rows=skus.map(lookup).filter(Boolean)
+      tab('source');list();paint()
+    }
+    function insert(text){tab('source');code.setRangeText(text,code.selectionStart,code.selectionEnd,'end');code.focus();paint()}
+    all('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab))
+    all('[data-field]').forEach(b=>b.onclick=()=>insert('{{1.'+b.dataset.field+'}}'))
+    btn('loop').onclick=()=>insert($('pre').textContent)
+    btn('example').onclick=()=>load(example,initial)
+    btn('import').onclick=()=>file.click()
+    file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return
+      if(f.size>300000||!/[.]html?$/i.test(f.name))return L.toast('Elige un HTML de menos de 300 KB.')
+      try{load(await f.text())}catch{L.toast('No fue posible leer el archivo.')}}
+    code.oninput=()=>{clearTimeout(timer);btn('export').disabled=btn('copy').disabled=true;timer=setTimeout(paint,200)}
+    search.oninput=matches
+    btn('save').onclick=()=>{const obj={source:code.value,skus:rows.map(p=>p.sku)}
+      try{localStorage.setItem(key,JSON.stringify(obj));saved=obj;btn('restore').disabled=false;L.toast('Plantilla y productos guardados en este navegador.')}catch{L.toast('Descarga la plantilla para conservarla.')}}
+    btn('restore').disabled=!saved
+    btn('restore').onclick=()=>{if(saved)load(saved.source,saved.skus)}
+    btn('template').onclick=()=>L.download('plantilla-lumen.html',code.value,'text/html')
+    btn('export').onclick=()=>{if(result)L.download('correo-lumen.html',result.html,'text/html')}
+    btn('final').onclick=()=>{
+      if(!result)return L.toast('Revisa los campos de la plantilla.')
+      const m=L.modal('HTML final','<p class="muted small">Código con los productos incorporados. Los campos de la plantilla ya tienen valores.</p><textarea class="hd-final" readonly aria-label="HTML del correo"></textarea>',850)
+      const t=m.querySelector('textarea');t.value=result.html;t.select()
+    }
+    btn('copy').onclick=async()=>{
+      if(!result)return
+      const inert=document.createElement('template')
+      inert.innerHTML=result.body
+      const plain=inert.content.textContent.trim()
+      try{
+        const item=new ClipboardItem({'text/html':new Blob([result.body],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})
+        await navigator.clipboard.write([item])
+        L.toast('Diseño copiado. Pégalo en el cuerpo de un mensaje en Gmail.')
+      }catch{L.toast('Tu navegador bloqueó la copia. Descarga el correo para abrirlo y copiarlo.')}
+    }
+    for(const [action,width] of [['desk','620px'],['phone','375px']]){
+      btn(action).onclick=()=>{frame.style.maxWidth=width;for(const name of ['desk','phone'])btn(name).classList.toggle('primary',action===name)}
+    }
+    load(example,initial)
+  }
+})()
+
+;
+;(() => {
   const startTour = location.hash === '#recorrido'
   if (startTour) {
     try { history.replaceState(history.state, '', '#home') } catch {}
   }
   const home=L.home
+  const templates=L.templates
+  const openHtml=()=>{
+    const a=document.createElement('button')
+    a.type='button'
+    a.className='btn'
+    a.dataset.go='html'
+    a.innerHTML=L.icon('code-xml',16)+'Usar mi HTML'
+    return a
+  }
+  L.templates=(root,p)=>{
+    templates(root,p)
+    root.querySelector('#m-blank').before(openHtml())
+  }
   L.home=(root,params)=>{
     home(root,params)
     const select=root.querySelector('#m-window')
@@ -4821,6 +5252,13 @@ window.setInterval(L.tick,30000)
     html.parentElement.style.flexWrap='wrap'
   }
   L.start()
+  const entry=openHtml()
+  entry.removeAttribute('data-go')
+  entry.className='lm-navlink'
+  entry.dataset.page='html'
+  entry.innerHTML=L.icon('code-xml',19)+'Mi HTML'
+  if(L.route==='html'){entry.classList.add('active');entry.setAttribute('aria-current','page')}
+  document.querySelector('[data-page="templates"]').after(entry)
   L.tick()
   const toolbar = document.getElementById('lm-toolbar')
   const button = (id, label, title, icon, handler) => {
